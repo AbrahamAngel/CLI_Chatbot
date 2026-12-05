@@ -1,0 +1,15 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: chatpdf-db
+    environment:
+      POSTGRES_USER: Hanna
+      POSTGRES_PASSWORD: chatpdfangel@321
+      POSTGRES_DB: chatpdf
+    ports:
+      - "5433:5432"
+    volumes:
+      - chatpdf_data:/var/lib/postgresql/data
+
+volumes:
+  chatpdf_data:

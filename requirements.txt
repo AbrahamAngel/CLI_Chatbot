@@ -1,2 +1,8 @@
 groq
 python-dotenv
+langchain-community
+langchain-text-splitters
+pypdf
+sentence-transformers
+psycopg2-binary
+pgvector
