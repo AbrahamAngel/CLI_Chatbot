@@ -40,11 +40,11 @@ def get_embeddings(chunks):
 # --- Step 4: Store in pgvector ---
 def store_in_db(texts, embeddings):
     conn = psycopg2.connect(
-        host="localhost",
-        port=5433,
-        database="chatpdf",
-        user="Hanna",
-        password="chatpdfangel@321"
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT")),
+        database=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD")
     )
     register_vector(conn)
     cur = conn.cursor()
@@ -77,11 +77,11 @@ def search(query, top_k=3):
     query_embedding = model.encode([query])[0]
 
     conn = psycopg2.connect(
-        host="localhost",
-        port=5433,
-        database="chatpdf",
-        user="Hanna",
-        password="chatpdfangel@321"
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT")),
+        database=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD")
     )
     register_vector(conn)
     cur = conn.cursor()

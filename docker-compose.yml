@@ -2,14 +2,32 @@ services:
   db:
     image: pgvector/pgvector:pg16
     container_name: chatpdf-db
+    env_file: .env
     environment:
-      POSTGRES_USER: Hanna
-      POSTGRES_PASSWORD: chatpdfangel@321
-      POSTGRES_DB: chatpdf
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5433:5432"
+      - "${DB_PORT}:5432"
     volumes:
       - chatpdf_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: chatpdf-app
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - ./pdfs:/app/pdfs
 
 volumes:
   chatpdf_data:

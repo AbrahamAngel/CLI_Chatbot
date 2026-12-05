@@ -1,0 +1,81 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [chat-with-pdf, master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: testdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser -d testdb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install flake8
+
+      - name: Lint code
+        run: flake8 *.py --max-line-length=120 --ignore=E501,W503
+
+      - name: Test DB connection
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: testdb
+          DB_USER: testuser
+          DB_PASSWORD: testpass
+        run: |
+          python -c "
+          import psycopg2
+          from pgvector.psycopg2 import register_vector
+          conn = psycopg2.connect(host='localhost', port=5432, database='testdb', user='testuser', password='testpass')
+          register_vector(conn)
+          cur = conn.cursor()
+          cur.execute('CREATE EXTENSION IF NOT EXISTS vector')
+          conn.commit()
+          print('pgvector connection: OK')
+          cur.close()
+          conn.close()
+          "
+
+      - name: Test PDF loading
+        run: |
+          python -c "
+          from langchain_community.document_loaders import PyPDFLoader
+          from langchain_text_splitters import RecursiveCharacterTextSplitter
+          print('PDF loader imports: OK')
+          "
+
+      - name: Test embedding model
+        run: |
+          python -c "
+          from sentence_transformers import SentenceTransformer
+          model = SentenceTransformer('all-MiniLM-L6-v2')
+          emb = model.encode(['test sentence'])
+          assert emb.shape == (1, 384)
+          print('Embedding model: OK')
+          "
