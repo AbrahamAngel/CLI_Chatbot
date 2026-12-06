@@ -2,7 +2,6 @@ databases:
   - name: chatpdf-db
     plan: free
     databaseName: chatpdf
-    postgresDashboard: true
 
 services:
   - type: web
