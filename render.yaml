@@ -1,0 +1,35 @@
+databases:
+  - name: chatpdf-db
+    plan: free
+    databaseName: chatpdf
+    postgresDashboard: true
+
+services:
+  - type: web
+    name: chatpdf-api
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: chatpdf-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: chatpdf-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: chatpdf-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: chatpdf-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: chatpdf-db
+          property: password
+      - key: GROQ_API_KEY
+        sync: false
