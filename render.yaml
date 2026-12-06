@@ -6,6 +6,7 @@ databases:
 services:
   - type: web
     name: chatpdf-api
+    runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: python app.py
