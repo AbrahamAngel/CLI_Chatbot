@@ -79,3 +79,12 @@ jobs:
           assert emb.shape == (1, 384)
           print('Embedding model: OK')
           "
+      - name: Test Flask health endpoint
+        run: |
+          python -c "
+          from app import app
+          client = app.test_client()
+          resp = client.get('/health')
+          assert resp.status_code == 200
+          print('Health endpoint: OK')
+          "
